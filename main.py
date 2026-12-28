@@ -1,6 +1,13 @@
 import time, threading, urllib.request, urllib.parse, json, base64
 import flet as ft
 
+def make_base_url(h):
+    h = h.strip().rstrip("/")
+    if h.startswith("http://") or h.startswith("https://"):
+        return h
+    proto = "http" if (h.startswith("192.168.") or h.startswith("10.") or h.startswith("127.")) else "https"
+    return f"{proto}://{h}"
+
 def main(page: ft.Page):
     page.title = "J.A.R.V.I.S. Mobile"
     page.theme_mode = ft.ThemeMode.DARK
@@ -61,7 +68,7 @@ def main(page: ft.Page):
         page.client_storage.set("pin", p)
         def _bg():
             try:
-                url = f"http://{h}/cmd?pin={urllib.parse.quote(p)}&act={act}{extra}"
+                url = f"{make_base_url(h)}/cmd?pin={urllib.parse.quote(p)}&act={act}{extra}"
                 urllib.request.urlopen(url, timeout=4).read()
                 status_txt.value = f"Команда выполнена: {act}"
                 status_txt.color = "#22c55e"
@@ -117,7 +124,7 @@ def main(page: ft.Page):
             cid = selected_cam["id"]
             if h and p:
                 try:
-                    img_url = f"http://{h}/cam{cid}.jpg?pin={urllib.parse.quote(p)}"
+                    img_url = f"{make_base_url(h)}/cam{cid}.jpg?pin={urllib.parse.quote(p)}"
                     jpg_bytes = urllib.request.urlopen(img_url, timeout=2.0).read()
                     if jpg_bytes:
                         cam_img.src_base64 = base64.b64encode(jpg_bytes).decode("ascii")
@@ -127,7 +134,7 @@ def main(page: ft.Page):
 
                 if tick % 4 == 0:
                     try:
-                        st_url = f"http://{h}/status?pin={urllib.parse.quote(p)}"
+                        st_url = f"{make_base_url(h)}/status?pin={urllib.parse.quote(p)}"
                         raw = urllib.request.urlopen(st_url, timeout=2.0).read().decode("utf-8")
                         st = json.loads(raw)
                         g_str = "ВКЛ" if st.get("guard") else "ВЫКЛ"
