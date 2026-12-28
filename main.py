@@ -1,4 +1,4 @@
-﻿import time, threading, urllib.request, urllib.parse, json
+import time, threading, urllib.request, urllib.parse, json
 import flet as ft
 
 def main(page: ft.Page):
@@ -11,8 +11,8 @@ def main(page: ft.Page):
     saved_host = page.client_storage.get("host") or "192.168.1.53:8765"
     saved_pin = page.client_storage.get("pin") or "jarvis777"
 
-    host_tf = ft.TextField(label="Адрес ПК (IP:8765 или KeenDNS)", value=saved_host, bgcolor="#111827", border_color="#38bdf8", text_size=13)
-    pin_tf = ft.TextField(label="PIN-код доступа", value=saved_pin, password=True, can_reveal_password=True, bgcolor="#111827", border_color="#38bdf8", text_size=13)
+    host_tf = ft.TextField(label="Адрес ПК (IP:8765)", value=saved_host, bgcolor="#111827", border_color="#38bdf8", text_size=13, on_change=lambda e: page.client_storage.set("host", e.control.value.strip()))
+    pin_tf, ft.ElevatedButton("ПОДКЛЮЧИТЬ К ПК", bgcolor="#0284c7", color="white", width=400, on_click=lambda e: (page.client_storage.set("host", host_tf.value.strip()), page.client_storage.set("pin", pin_tf.value.strip()), send_cmd("cam2_on"))) = ft.TextField(label="PIN-код доступа", value=saved_pin, password=True, can_reveal_password=True, bgcolor="#111827", border_color="#38bdf8", text_size=13, on_change=lambda e: page.client_storage.set("pin", e.control.value.strip()))
 
     status_txt = ft.Text("Статус: ожидание связи с ПК...", color="#94a3b8", size=13, weight=ft.FontWeight.BOLD)
     selected_cam = {"id": 2}
@@ -25,7 +25,7 @@ def main(page: ft.Page):
 
     def send_cmd(act, extra=""):
         h = host_tf.value.strip()
-        p = pin_tf.value.strip()
+        p = pin_tf, ft.ElevatedButton("ПОДКЛЮЧИТЬ К ПК", bgcolor="#0284c7", color="white", width=400, on_click=lambda e: (page.client_storage.set("host", host_tf.value.strip()), page.client_storage.set("pin", pin_tf.value.strip()), send_cmd("cam2_on"))).value.strip()
         page.client_storage.set("host", h)
         page.client_storage.set("pin", p)
         def _bg():
@@ -60,7 +60,7 @@ def main(page: ft.Page):
     def live_loop():
         while live_running["on"]:
             h = host_tf.value.strip()
-            p = pin_tf.value.strip()
+            p = pin_tf, ft.ElevatedButton("ПОДКЛЮЧИТЬ К ПК", bgcolor="#0284c7", color="white", width=400, on_click=lambda e: (page.client_storage.set("host", host_tf.value.strip()), page.client_storage.set("pin", pin_tf.value.strip()), send_cmd("cam2_on"))).value.strip()
             cid = selected_cam["id"]
             if h and p:
                 ts = int(time.time() * 1000)
@@ -100,7 +100,7 @@ def main(page: ft.Page):
         ft.Row([ai_tf, ft.IconButton(icon=ft.Icons.SEND, icon_color="#38bdf8", on_click=ask_ai)]),
         ft.Divider(color="#1e293b"),
         host_tf,
-        pin_tf
+        pin_tf, ft.ElevatedButton("ПОДКЛЮЧИТЬ К ПК", bgcolor="#0284c7", color="white", width=400, on_click=lambda e: (page.client_storage.set("host", host_tf.value.strip()), page.client_storage.set("pin", pin_tf.value.strip()), send_cmd("cam2_on")))
     )
     threading.Thread(target=live_loop, daemon=True).start()
 
