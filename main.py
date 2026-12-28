@@ -1,4 +1,4 @@
-import time, threading, urllib.request, urllib.parse, json
+import time, threading, urllib.request, urllib.parse, json, base64
 import flet as ft
 
 def main(page: ft.Page):
@@ -34,9 +34,15 @@ def main(page: ft.Page):
     selected_cam = {"id": 2}
     live_running = {"on": True}
 
+    # Прозрачный стартовый пиксель + gapless_playback=True полностью убирают мигание
+    blank_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
     cam_img = ft.Image(
-        src="https://placeholder.com",
-        width=600, height=240, fit=ft.ImageFit.CONTAIN, border_radius=8
+        src_base64=blank_b64,
+        gapless_playback=True,
+        width=600,
+        height=240,
+        fit=ft.ImageFit.CONTAIN,
+        border_radius=8
     )
 
     def send_cmd(act, extra=""):
@@ -74,31 +80,41 @@ def main(page: ft.Page):
             page.update()
 
     def live_loop():
+        tick = 0
         while live_running["on"]:
             h = host_tf.value.strip()
             p = pin_tf.value.strip()
             cid = selected_cam["id"]
             if h and p:
-                ts = int(time.time() * 1000)
-                cam_img.src = f"http://{h}/cam{cid}.jpg?pin={urllib.parse.quote(p)}&t={ts}"
                 try:
-                    st_url = f"http://{h}/status?pin={urllib.parse.quote(p)}"
-                    raw = urllib.request.urlopen(st_url, timeout=2.5).read().decode("utf-8")
-                    st = json.loads(raw)
-                    g_str = "ВКЛ" if st.get("guard") else "ВЫКЛ"
-                    b_cnt = st.get("boxes1", 0) + st.get("boxes2", 0)
-                    if b_cnt > 0:
-                        status_txt.value = f"ТРЕВОГА! Целей в кадре: {b_cnt} | Охрана: {g_str}"
-                        status_txt.color = "#ef4444"
-                    else:
-                        status_txt.value = f"ПК В СЕТИ | Охрана: {g_str} | Периметр чист"
-                        status_txt.color = "#22c55e"
+                    img_url = f"http://{h}/cam{cid}.jpg?pin={urllib.parse.quote(p)}"
+                    jpg_bytes = urllib.request.urlopen(img_url, timeout=2.0).read()
+                    if jpg_bytes:
+                        cam_img.src_base64 = base64.b64encode(jpg_bytes).decode("ascii")
+                        cam_img.update()
                 except Exception:
-                    status_txt.value = "Ожидание ответа от ПК (проверьте Wi-Fi)..."
-                    status_txt.color = "#f59e0b"
-                try: page.update()
-                except Exception: pass
-            time.sleep(0.7)
+                    pass
+
+                if tick % 4 == 0:
+                    try:
+                        st_url = f"http://{h}/status?pin={urllib.parse.quote(p)}"
+                        raw = urllib.request.urlopen(st_url, timeout=2.0).read().decode("utf-8")
+                        st = json.loads(raw)
+                        g_str = "ВКЛ" if st.get("guard") else "ВЫКЛ"
+                        b_cnt = st.get("boxes1", 0) + st.get("boxes2", 0)
+                        if b_cnt > 0:
+                            status_txt.value = f"ТРЕВОГА! Целей в кадре: {b_cnt} | Охрана: {g_str}"
+                            status_txt.color = "#ef4444"
+                        else:
+                            status_txt.value = f"ПК В СЕТИ | Охрана: {g_str} | Периметр чист"
+                            status_txt.color = "#22c55e"
+                    except Exception:
+                        status_txt.value = "Ожидание ответа от ПК (проверьте Wi-Fi)..."
+                        status_txt.color = "#f59e0b"
+                    try: status_txt.update()
+                    except Exception: pass
+            tick += 1
+            time.sleep(0.18)
 
     btn_connect = ft.ElevatedButton(
         "ПОДКЛЮЧИТЬ К ПК",
