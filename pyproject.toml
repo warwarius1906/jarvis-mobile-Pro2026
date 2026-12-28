@@ -1,0 +1,10 @@
+﻿[project]
+name = "jarvis-mobile"
+version = "1.0.0"
+description = "JARVIS Mobile Command Center"
+requires-python = ">=3.9"
+dependencies = ["flet==0.25.2"]
+
+[tool.flet]
+org = "com.jarvis.command"
+product = "JARVIS Mobile"
